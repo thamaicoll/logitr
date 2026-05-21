@@ -1,0 +1,2074 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>LOGITRACK · Prototipo Definitivo</title>
+<style>
+:root{
+  --bg:#030812;
+  --panel:rgba(8,16,29,.86);
+  --panel2:rgba(11,22,39,.92);
+  --line:rgba(148,163,184,.15);
+  --line2:rgba(255,255,255,.07);
+  --text:#f8fafc;
+  --soft:#cbd5e1;
+  --muted:#94a3b8;
+  --blue:#1d6fff;
+  --blue2:#00c2ff;
+  --orange:#ff8a00;
+  --orange2:#ffb020;
+  --green:#39d353;
+  --green2:#22c55e;
+  --red:#ff4d5e;
+  --yellow:#ffc247;
+  --accent:var(--blue);
+  --accent2:var(--blue2);
+  --shadow:0 28px 90px rgba(0,0,0,.48);
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;
+  color:var(--text);
+  font-family:Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background:
+    radial-gradient(circle at 9% 8%, rgba(29,111,255,.22), transparent 28%),
+    radial-gradient(circle at 89% 11%, rgba(57,211,83,.10), transparent 25%),
+    radial-gradient(circle at 48% 108%, rgba(255,138,0,.12), transparent 32%),
+    linear-gradient(135deg,#02050b,#07111d 42%,#02060d);
+}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+.noise{
+  pointer-events:none; position:fixed; inset:0; z-index:50; opacity:.032;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='.7'/%3E%3C/svg%3E");
+}
+
+/* LOGIN limpio, centrado y sin imágenes externas */
+.login{
+  min-height:100vh;
+  padding:28px;
+  display:grid;
+  place-items:center;
+  overflow:auto;
+  background:
+    radial-gradient(circle at 20% 25%, rgba(29,111,255,.24), transparent 26%),
+    radial-gradient(circle at 80% 72%, rgba(0,194,255,.12), transparent 24%),
+    linear-gradient(145deg,#02050b,#06101c 45%,#02050b);
+}
+.login-shell{
+  width:min(1180px,96vw);
+  min-height:min(700px,calc(100vh - 56px));
+  border-radius:34px;
+  border:1px solid rgba(148,163,184,.20);
+  background:linear-gradient(135deg,rgba(7,15,28,.78),rgba(4,10,19,.88));
+  box-shadow:0 50px 155px rgba(0,0,0,.70), inset 0 1px 0 rgba(255,255,255,.05);
+  backdrop-filter:blur(22px);
+  overflow:hidden;
+  display:grid;
+  grid-template-columns:1.05fr .95fr;
+}
+.login-left{
+  position:relative;
+  padding:48px 54px;
+  overflow:hidden;
+  border-right:1px solid rgba(148,163,184,.13);
+}
+.login-left::before{
+  content:"";
+  position:absolute; inset:0;
+  background:
+    linear-gradient(90deg, rgba(29,111,255,.10) 1px, transparent 1px),
+    linear-gradient(rgba(29,111,255,.08) 1px, transparent 1px);
+  background-size:52px 52px;
+  mask-image:radial-gradient(circle at 30% 42%, black, transparent 72%);
+  opacity:.42;
+}
+.login-left::after{
+  content:"";
+  position:absolute; width:480px; height:480px; border-radius:50%;
+  left:-160px; bottom:-190px;
+  background:radial-gradient(circle, rgba(29,111,255,.32), transparent 68%);
+}
+.brand-row{
+  position:relative; z-index:2;
+  display:flex; align-items:center; gap:14px;
+}
+.logo{
+  width:48px; height:48px; border-radius:15px;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  display:grid; place-items:center;
+  box-shadow:0 0 38px color-mix(in srgb,var(--accent) 42%, transparent);
+}
+.logo svg{width:28px;height:28px;stroke:#fff;fill:none;stroke-width:2.35}
+.brand{
+  font-weight:950; letter-spacing:.3px; font-size:28px;
+}
+.brand span{color:var(--accent2)}
+.login-copy{
+  position:relative; z-index:2;
+  margin-top:92px;
+  max-width:610px;
+}
+.login-copy h1{
+  margin:0 0 18px;
+  font-size:58px;
+  line-height:1.02;
+  letter-spacing:-2.5px;
+}
+.login-copy p{
+  margin:0;
+  color:#dbeafe;
+  font-size:18px;
+  line-height:1.72;
+  max-width:560px;
+}
+.login-pills{
+  position:relative; z-index:2;
+  display:flex; flex-wrap:wrap; gap:12px;
+  margin-top:42px;
+}
+.login-pill{
+  padding:12px 14px;
+  border-radius:16px;
+  background:rgba(15,29,50,.56);
+  border:1px solid rgba(148,163,184,.16);
+  color:#dbeafe;
+  font-size:13px;
+  font-weight:750;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05);
+}
+.abstract-scene{
+  position:absolute; inset:0; pointer-events:none; z-index:1;
+}
+.box-stack{
+  position:absolute; right:54px; bottom:54px; width:240px; height:170px;
+  opacity:.68;
+}
+.box{
+  position:absolute; border-radius:14px;
+  background:linear-gradient(145deg,rgba(148,163,184,.15),rgba(15,23,42,.28));
+  border:1px solid rgba(148,163,184,.18);
+  box-shadow:0 18px 50px rgba(0,0,0,.22);
+}
+.box.b1{width:92px;height:78px;left:0;bottom:0}
+.box.b2{width:118px;height:98px;left:72px;bottom:0}
+.box.b3{width:96px;height:72px;right:0;bottom:18px}
+.box.b4{width:98px;height:86px;left:54px;bottom:86px}
+.route-line{
+  position:absolute; right:70px; top:132px; width:290px; height:170px;
+  border:1px solid rgba(0,194,255,.24);
+  border-left:0; border-bottom:0; border-radius:0 32px 0 0;
+  opacity:.55;
+}
+.route-dot{
+  position:absolute; width:10px;height:10px;border-radius:50%;
+  background:var(--accent2); box-shadow:0 0 22px var(--accent2);
+}
+.route-dot.d1{right:352px;top:298px}.route-dot.d2{right:230px;top:132px}.route-dot.d3{right:70px;top:132px}
+.login-right{
+  padding:42px 50px;
+  display:grid;
+  place-items:center;
+}
+.login-card{
+  width:min(440px,100%);
+  border-radius:30px;
+  border:1px solid rgba(148,163,184,.18);
+  background:linear-gradient(180deg,rgba(10,21,38,.84),rgba(5,12,23,.74));
+  box-shadow:0 26px 90px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,255,255,.05);
+  padding:28px;
+}
+.login-card h2{
+  margin:0 0 7px;
+  font-size:33px;
+  letter-spacing:-.8px;
+}
+.login-card .sub{
+  margin:0 0 24px;
+  color:var(--muted);
+  line-height:1.45;
+}
+.field{margin:15px 0}
+.field label{
+  display:block;
+  color:#dbeafe;
+  font-size:13px;
+  font-weight:720;
+  margin-bottom:8px;
+}
+.field input,.field select{
+  width:100%;
+  height:54px;
+  border-radius:16px;
+  border:1px solid rgba(148,163,184,.16);
+  background:rgba(15,23,42,.70);
+  color:#fff;
+  padding:0 16px;
+  outline:none;
+}
+.field input:focus,.field select:focus{
+  border-color:var(--accent);
+  box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 13%, transparent);
+}
+.password-wrap{position:relative}
+.password-wrap input{padding-right:58px}
+.eye-btn{
+  position:absolute;
+  right:10px;
+  top:50%;
+  transform:translateY(-50%);
+  width:38px;
+  height:38px;
+  border-radius:13px;
+  border:1px solid rgba(148,163,184,.16);
+  background:rgba(15,23,42,.78);
+  color:#dbeafe;
+  display:grid;
+  place-items:center;
+}
+.eye-btn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2}
+.eye-off{display:none}
+.eye-btn.showing .eye-on{display:none}
+.eye-btn.showing .eye-off{display:block}
+.role-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:12px;
+  margin:22px 0 18px;
+}
+.role-card{
+  height:92px;
+  border-radius:19px;
+  border:1px solid rgba(148,163,184,.16);
+  background:linear-gradient(180deg,rgba(15,29,50,.58),rgba(8,16,29,.45));
+  color:#dbeafe;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  position:relative;
+  overflow:hidden;
+  transition:.16s;
+}
+.role-card::before{
+  content:"";
+  position:absolute; inset:0;
+  opacity:0;
+  background:radial-gradient(circle at 50% 0%, color-mix(in srgb,var(--role-color) 36%, transparent), transparent 58%);
+  transition:.16s;
+}
+.role-card.active,.role-card:hover{
+  border-color:color-mix(in srgb,var(--role-color) 72%, white 0%);
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--role-color) 20%, transparent),0 0 32px color-mix(in srgb,var(--role-color) 18%, transparent);
+}
+.role-card.active::before,.role-card:hover::before{opacity:1}
+.role-card .r-ico{position:relative;z-index:1;font-size:24px}
+.role-card strong{position:relative;z-index:1;font-size:13px}
+.primary{
+  width:100%;
+  height:56px;
+  border:0;
+  border-radius:18px;
+  color:#fff;
+  font-weight:860;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  box-shadow:0 18px 46px color-mix(in srgb,var(--accent) 28%, transparent);
+}
+.login-error{
+  display:none;
+  margin-top:12px;
+  padding:10px 12px;
+  border-radius:14px;
+  border:1px solid rgba(255,77,94,.25);
+  background:rgba(127,29,29,.18);
+  color:#fecdd3;
+  font-size:13px;
+  line-height:1.35;
+}
+.login-error.show{display:block}
+.login-foot{
+  display:flex;
+  justify-content:center;
+  gap:14px;
+  margin-top:18px;
+  color:#cbd5e1;
+  font-size:13px;
+}
+
+/* APP */
+.app{
+  height:100vh;
+  width:100vw;
+  display:flex;
+  overflow:hidden;
+}
+.app-bg{
+  position:fixed; inset:0; z-index:-2;
+  background:
+    radial-gradient(circle at 12% 9%, color-mix(in srgb,var(--accent) 22%, transparent), transparent 26%),
+    radial-gradient(circle at 92% 6%, color-mix(in srgb,var(--accent2) 10%, transparent), transparent 24%),
+    linear-gradient(135deg,#02050b,#07111d 44%,#02060d);
+}
+.sidebar{
+  width:282px;
+  min-width:282px;
+  height:100vh;
+  background:rgba(3,9,18,.76);
+  border-right:1px solid rgba(148,163,184,.14);
+  backdrop-filter:blur(24px);
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+}
+.side-head{
+  flex:0 0 88px;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:0 22px;
+  border-bottom:1px solid rgba(148,163,184,.12);
+}
+.side-head .logo{width:42px;height:42px;border-radius:13px}
+.side-head .brand{font-size:23px}
+.nav{
+  flex:1 1 auto;
+  overflow-y:auto;
+  padding:16px 14px 10px;
+  display:flex;
+  flex-direction:column;
+  gap:7px;
+}
+.nav::-webkit-scrollbar,.main::-webkit-scrollbar,.table-wrap::-webkit-scrollbar{width:9px;height:9px}
+.nav::-webkit-scrollbar-thumb,.main::-webkit-scrollbar-thumb,.table-wrap::-webkit-scrollbar-thumb{background:rgba(148,163,184,.20);border-radius:999px}
+.nav button{
+  height:46px;
+  min-height:46px;
+  border-radius:15px;
+  border:1px solid transparent;
+  background:transparent;
+  color:#dbeafe;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:0 15px;
+  text-align:left;
+  transition:.14s;
+}
+.nav button:hover,.nav button.active{
+  background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 20%, transparent),rgba(15,29,50,.20));
+  border-color:color-mix(in srgb,var(--accent) 26%, transparent);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 10px 30px rgba(0,0,0,.16);
+}
+.nav .ico{width:24px;text-align:center}
+.side-user{
+  flex:0 0 auto;
+  margin:12px 14px 14px;
+  padding:15px;
+  border-radius:22px;
+  border:1px solid rgba(148,163,184,.16);
+  background:rgba(9,18,31,.66);
+}
+.user-line{display:flex;align-items:center;gap:12px}
+.avatar{
+  width:43px;height:43px;border-radius:50%;
+  display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  font-weight:900;
+  box-shadow:0 0 26px color-mix(in srgb,var(--accent) 32%, transparent);
+}
+.side-user small{display:block;color:var(--muted);margin-top:3px}
+.logout{
+  margin-top:13px;
+  width:100%;
+  height:42px;
+  border-radius:14px;
+  border:1px solid rgba(148,163,184,.13);
+  background:rgba(15,23,42,.52);
+  color:#e2e8f0;
+}
+.main{
+  flex:1;
+  height:100vh;
+  overflow:auto;
+  padding:22px 26px 42px;
+}
+.topbar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  margin-bottom:18px;
+}
+.title h1{margin:0;font-size:31px;letter-spacing:-.85px}
+.title p{margin:5px 0 0;color:var(--muted)}
+.top-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.search,.date-input,.pill{
+  height:48px;
+  border-radius:16px;
+  border:1px solid rgba(148,163,184,.16);
+  background:rgba(8,16,29,.74);
+  color:#fff;
+}
+.search{
+  width:min(390px,30vw);
+  min-width:260px;
+  outline:none;
+  padding:0 15px;
+}
+.date-input{padding:0 14px;color-scheme:dark}
+.pill{display:flex;align-items:center;gap:9px;padding:0 14px;color:#e2e8f0}
+.view{display:none}
+.view.active{display:block}
+.summary-grid{
+  display:grid;
+  grid-template-columns:repeat(6,minmax(150px,1fr));
+  gap:14px;
+  margin-bottom:18px;
+}
+.summary-card{
+  min-height:108px;
+  border-radius:22px;
+  border:1px solid rgba(148,163,184,.15);
+  background:linear-gradient(180deg,rgba(11,22,39,.86),rgba(8,16,29,.65));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 18px 48px rgba(0,0,0,.18);
+  padding:17px;
+}
+.summary-row{display:flex;align-items:center;gap:13px}
+.summary-icon{
+  width:48px;height:48px;border-radius:17px;
+  display:grid;place-items:center;
+  background:color-mix(in srgb,var(--accent) 20%, transparent);
+  color:var(--accent2);
+  font-size:22px;
+}
+.summary-card span{font-size:13px;color:#cbd5e1}
+.summary-card strong{display:block;font-size:27px;margin-top:4px;letter-spacing:-.7px}
+.panel{
+  border-radius:24px;
+  border:1px solid rgba(148,163,184,.15);
+  background:linear-gradient(180deg,rgba(8,16,29,.86),rgba(5,12,22,.76));
+  box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.04);
+  overflow:hidden;
+}
+.panel-head{
+  padding:18px 22px;
+  border-bottom:1px solid rgba(148,163,184,.12);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+}
+.panel-head h2{margin:0;font-size:21px;letter-spacing:-.4px}
+.panel-head p{margin:4px 0 0;color:var(--muted);font-size:13px}
+.btn{
+  height:42px;
+  border-radius:14px;
+  border:1px solid rgba(148,163,184,.16);
+  background:rgba(15,23,42,.56);
+  color:#e2e8f0;
+  padding:0 14px;
+  font-weight:760;
+}
+.btn.accent{
+  border:0;color:#fff;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  box-shadow:0 14px 34px color-mix(in srgb,var(--accent) 22%, transparent);
+}
+.btn.danger{
+  border-color:rgba(255,77,94,.28);
+  color:#fecdd3;
+  background:rgba(127,29,29,.18);
+}
+.split{display:grid;grid-template-columns:1fr 360px;gap:16px}
+.card{
+  border-radius:22px;
+  border:1px solid rgba(148,163,184,.15);
+  background:linear-gradient(180deg,rgba(8,16,29,.84),rgba(6,13,24,.70));
+  padding:18px;
+}
+.card h3{margin:0 0 12px;font-size:17px}
+.card p{margin:0;color:#cbd5e1;line-height:1.7}
+.table-wrap{overflow:auto}
+table{
+  width:100%;
+  min-width:980px;
+  border-collapse:separate;
+  border-spacing:0;
+}
+th,td{
+  padding:12px 14px;
+  border-bottom:1px solid rgba(148,163,184,.10);
+  border-right:1px solid rgba(148,163,184,.06);
+  white-space:nowrap;
+  vertical-align:middle;
+  font-size:14px;
+}
+th{
+  position:sticky;top:0;z-index:2;
+  background:rgba(7,14,26,.96);
+  color:#e2e8f0;
+  text-align:left;
+  font-size:13px;
+}
+th:last-child,td:last-child{border-right:0}
+tr:hover td{background:rgba(255,255,255,.022)}
+.cell-input,.cell-select{
+  width:100%;
+  min-width:116px;
+  height:38px;
+  border-radius:12px;
+  border:1px solid rgba(148,163,184,.16);
+  background:rgba(15,23,42,.70);
+  color:#fff;
+  padding:0 11px;
+  outline:none;
+}
+.cell-input:focus,.cell-select:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 12%, transparent)}
+.cell-input[readonly]{opacity:.70;cursor:not-allowed}
+.badge{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-width:118px;height:30px;border-radius:10px;
+  padding:0 10px;font-size:12px;font-weight:850;
+  border:1px solid transparent;
+}
+.b-empty{background:rgba(100,116,139,.15);color:#e2e8f0;border-color:rgba(148,163,184,.18)}
+.b-elab{background:rgba(255,138,0,.13);color:#ffb86b;border-color:rgba(255,138,0,.28)}
+.b-done{background:rgba(57,211,83,.13);color:#72ff7d;border-color:rgba(57,211,83,.28)}
+.b-cancel{background:rgba(255,77,94,.13);color:#ff9aa5;border-color:rgba(255,77,94,.28)}
+.b-route{background:rgba(29,111,255,.13);color:#7dd3fc;border-color:rgba(29,111,255,.28)}
+.pagination{
+  padding:15px 20px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  color:#cbd5e1;
+  font-size:14px;
+}
+.pages{display:flex;align-items:center;gap:8px}
+.page-btn{
+  width:36px;height:36px;border-radius:12px;
+  border:1px solid rgba(148,163,184,.14);
+  background:rgba(15,23,42,.54);
+  color:#e2e8f0;
+}
+.page-btn.active{border:0;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff}
+.fillable-cell{position:relative;min-width:146px}
+.fill-handle{
+  position:absolute;right:5px;bottom:5px;
+  width:8px;height:8px;border-radius:2px;
+  background:var(--accent2);
+  box-shadow:0 0 0 1px #05111f,0 0 12px color-mix(in srgb,var(--accent2) 58%, transparent);
+  cursor:crosshair;
+}
+.fill-source{outline:2px solid var(--accent2);outline-offset:-2px}
+.fill-range{background:color-mix(in srgb,var(--accent) 15%, transparent)!important}
+.info{
+  margin-bottom:14px;
+  border-radius:18px;
+  border:1px solid color-mix(in srgb,var(--accent) 24%, transparent);
+  background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 10%, transparent),rgba(8,16,29,.38));
+  color:#dbeafe;
+  padding:14px 16px;
+}
+.empty{
+  padding:54px;
+  text-align:center;
+  color:var(--muted);
+}
+.tip{
+  position:fixed;z-index:1000;display:none;pointer-events:none;
+  padding:10px 12px;border-radius:14px;
+  background:rgba(5,12,22,.94);
+  border:1px solid rgba(148,163,184,.18);
+  color:#dbeafe;font-size:12px;
+  box-shadow:0 16px 48px rgba(0,0,0,.45);
+}
+.toast{
+  position:fixed;right:24px;bottom:24px;z-index:1001;
+  padding:14px 16px;border-radius:18px;
+  border:1px solid rgba(148,163,184,.18);
+  background:rgba(5,12,22,.92);
+  backdrop-filter:blur(14px);
+  box-shadow:0 20px 70px rgba(0,0,0,.46);
+  color:#e2e8f0;transform:translateY(15px);opacity:0;transition:.22s;
+}
+.toast.show{transform:translateY(0);opacity:1}
+
+/* KPI charts */
+.kpi-toolbar{
+  padding:18px 22px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  border-bottom:1px solid rgba(148,163,184,.12);
+}
+.kpi-toolbar select{max-width:280px}
+.chart-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:16px;
+  padding:18px 22px 22px;
+}
+.chart-card{
+  border-radius:22px;
+  border:1px solid rgba(148,163,184,.15);
+  background:rgba(8,16,29,.58);
+  padding:18px;
+  min-height:285px;
+}
+.chart-card h3{margin:0 0 14px;font-size:17px}
+.donut-wrap{display:flex;align-items:center;gap:24px;min-height:210px}
+.donut{
+  width:178px;height:178px;border-radius:50%;
+  display:grid;place-items:center;
+  background:conic-gradient(var(--green) 0deg 150deg,var(--orange) 150deg 260deg,var(--red) 260deg 305deg,var(--blue) 305deg 360deg);
+  box-shadow:0 18px 45px rgba(0,0,0,.25);
+}
+.donut-center{
+  width:116px;height:116px;border-radius:50%;
+  background:#07101d;
+  display:grid;place-items:center;text-align:center;
+  box-shadow:inset 0 0 0 1px rgba(148,163,184,.15);
+}
+.donut-center strong{font-size:28px}
+.donut-center span{display:block;color:var(--muted);font-size:12px}
+.legend{display:grid;gap:10px;flex:1}
+.legend-row{display:flex;justify-content:space-between;gap:16px;color:#cbd5e1}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:8px}
+.bars{display:grid;gap:12px;margin-top:8px}
+.bar-row{display:grid;grid-template-columns:160px 1fr 42px;align-items:center;gap:12px}
+.bar-name{color:#cbd5e1;overflow:hidden;text-overflow:ellipsis}
+.bar-track{height:12px;border-radius:999px;background:rgba(148,163,184,.14);overflow:hidden}
+.bar-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--accent),var(--accent2));min-width:4px}
+.line-chart{
+  width:100%;height:220px;
+  border-radius:18px;
+  background:
+    linear-gradient(rgba(148,163,184,.09) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(148,163,184,.09) 1px,transparent 1px);
+  background-size:100% 25%, 16.66% 100%;
+  border:1px solid rgba(148,163,184,.11);
+  overflow:hidden;
+}
+.line-chart svg{width:100%;height:100%;display:block}
+.line-labels{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-top:8px}
+.report-list{display:grid;gap:12px}
+.report-item{
+  border:1px solid rgba(148,163,184,.12);
+  border-radius:18px;
+  background:rgba(8,16,29,.52);
+  padding:14px 16px;
+}
+.report-item h4{margin:0 0 8px}
+.report-item ul{margin:0;padding-left:18px;color:#cbd5e1}
+.report-item li{margin:4px 0}
+.modal-bg{
+  position:fixed;inset:0;z-index:999;
+  display:grid;place-items:center;
+  padding:24px;
+  background:rgba(2,6,13,.70);
+  backdrop-filter:blur(16px);
+}
+.modal{
+  width:min(680px,96vw);
+  border-radius:28px;
+  border:1px solid rgba(148,163,184,.16);
+  background:linear-gradient(180deg,rgba(10,22,38,.96),rgba(5,12,23,.94));
+  box-shadow:0 40px 140px rgba(0,0,0,.70);
+  overflow:hidden;
+}
+.modal-head{padding:20px 22px;border-bottom:1px solid rgba(148,163,184,.12)}
+.modal-head h2{margin:0 0 5px}
+.modal-head p{margin:0;color:var(--muted)}
+.modal-body{padding:20px 22px}
+.modal-actions{display:flex;justify-content:flex-end;gap:10px;padding:0 22px 22px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:1280px){
+  .summary-grid{grid-template-columns:repeat(3,1fr)}
+  .split{grid-template-columns:1fr}
+  .chart-grid{grid-template-columns:1fr}
+  .login-shell{grid-template-columns:1fr;min-height:auto}
+  .login-left{display:none}
+}
+@media(max-height:760px){
+  .login{padding:18px}
+  .login-shell{min-height:calc(100vh - 36px)}
+  .login-right{padding:24px}
+  .login-card{padding:22px}
+  .role-card{height:78px}
+  .field input{height:50px}
+  .primary{height:52px}
+}
+</style>
+</head>
+<body>
+<div class="noise"></div>
+<div class="tip" id="fillTip">CTRL + clic derecho sostenido y arrastra hacia abajo para autollenar consecutivamente.</div>
+<div class="toast" id="toast"></div>
+
+<section id="login" class="login">
+  <div class="login-shell">
+    <div class="login-left">
+      <div class="brand-row">
+        <div class="logo">
+          <svg viewBox="0 0 24 24"><path d="M12 2 3.5 6.6 12 11.2l8.5-4.6L12 2Z"/><path d="M3.5 6.6v10.1L12 22V11.2"/><path d="M20.5 6.6v10.1L12 22"/></svg>
+        </div>
+        <div class="brand">LOGI<span>TRACK</span></div>
+      </div>
+      <div class="login-copy">
+        <h1>Control logístico en tiempo real.</h1>
+        <p>Picking, empaque y despacho conectados en una operación visual, segura y trazable.</p>
+      </div>
+      <div class="login-pills">
+        <div class="login-pill">20 filas base</div>
+        <div class="login-pill">10 visibles por página</div>
+        <div class="login-pill">Retención 15 días</div>
+        <div class="login-pill">Roles estrictos</div>
+      </div>
+      <div class="abstract-scene">
+        <div class="route-line"></div>
+        <div class="route-dot d1"></div><div class="route-dot d2"></div><div class="route-dot d3"></div>
+        <div class="box-stack">
+          <div class="box b1"></div><div class="box b2"></div><div class="box b3"></div><div class="box b4"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="login-right">
+      <div class="login-card">
+        <div class="brand-row" style="margin-bottom:22px">
+          <div class="logo" style="width:40px;height:40px;border-radius:12px">
+            <svg viewBox="0 0 24 24"><path d="M12 2 3.5 6.6 12 11.2l8.5-4.6L12 2Z"/><path d="M3.5 6.6v10.1L12 22V11.2"/><path d="M20.5 6.6v10.1L12 22"/></svg>
+          </div>
+          <div class="brand" style="font-size:22px">LOGI<span>TRACK</span></div>
+        </div>
+        <h2>Bienvenido de nuevo</h2>
+        <p class="sub">Inicia sesión para continuar.</p>
+
+        <div class="field">
+          <label>Usuario</label>
+          <input id="loginUser" value="superadmin" placeholder="Ingresa tu usuario"/>
+        </div>
+
+        <div class="field">
+          <label>Contraseña</label>
+          <div class="password-wrap">
+            <input id="loginPass" type="password" value="" placeholder="Ingresa tu contraseña"/>
+            <button class="eye-btn" id="eyeBtn" type="button" aria-label="Ver u ocultar contraseña">
+              <svg class="eye-on" viewBox="0 0 24 24"><path d="M2 12s3.7-6 10-6 10 6 10 6-3.7 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+              <svg class="eye-off" viewBox="0 0 24 24"><path d="M3 3l18 18"/><path d="M10.6 10.6A3 3 0 0 0 13.4 13.4"/><path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c6.3 0 10 7 10 7a18.2 18.2 0 0 1-3.2 4.1"/><path d="M6.4 6.4C3.6 8.1 2 12 2 12s3.7 7 10 7a10.9 10.9 0 0 0 4-.7"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Selecciona tu rol</label>
+          <div class="role-grid">
+            <button class="role-card active" data-role="admin" style="--role-color:var(--blue)"><span class="r-ico">♛</span><strong>Administrador</strong></button>
+            <button class="role-card" data-role="packing" style="--role-color:var(--orange)"><span class="r-ico">▣</span><strong>Empacador</strong></button>
+            <button class="role-card" data-role="dispatch" style="--role-color:var(--green)"><span class="r-ico">▸</span><strong>Despacho</strong></button>
+          </div>
+        </div>
+
+        <button id="enterBtn" class="primary">Iniciar sesión</button>
+        <div id="loginError" class="login-error"></div>
+        <div class="login-foot"><span>Seguro</span><span>•</span><span>Confiable</span><span>•</span><span>Eficiente</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="app" class="app hidden">
+  <div class="app-bg"></div>
+  <aside class="sidebar">
+    <div class="side-head">
+      <div class="logo"><svg viewBox="0 0 24 24"><path d="M12 2 3.5 6.6 12 11.2l8.5-4.6L12 2Z"/><path d="M3.5 6.6v10.1L12 22V11.2"/><path d="M20.5 6.6v10.1L12 22"/></svg></div>
+      <div class="brand">LOGI<span>TRACK</span></div>
+    </div>
+    <nav id="nav" class="nav"></nav>
+    <div class="side-user">
+      <div class="user-line">
+        <div id="avatar" class="avatar">DT</div>
+        <div><strong id="userName">Daniel Torres</strong><small id="userRole">Administrador</small></div>
+      </div>
+      <button class="logout" onclick="logout()">Cerrar sesión</button>
+    </div>
+  </aside>
+  <main class="main">
+    <div class="topbar">
+      <div class="title">
+        <h1 id="pageTitle">Panel Administrador</h1>
+        <p id="pageSub">Control total de pedidos, usuarios, empaque y despacho.</p>
+      </div>
+      <div class="top-actions">
+        <input id="globalSearch" class="search" type="search" placeholder="Buscar pedido, factura, separador, empacador, conductor..."/>
+        <input id="datePicker" class="date-input" type="date"/>
+        <div class="pill">◷ <span>Retención 15 días</span></div>
+      </div>
+    </div>
+
+    <div id="view-dashboard" class="view"></div>
+    <div id="view-orders" class="view"></div>
+    <div id="view-packing" class="view"></div>
+    <div id="view-dispatch" class="view"></div>
+    <div id="view-kpi" class="view"></div>
+    <div id="view-reports" class="view"></div>
+    <div id="view-users" class="view"></div>
+    <div id="view-drivers" class="view"></div>
+    <div id="view-history" class="view"></div>
+    <div id="view-settings" class="view"></div>
+  </main>
+</section>
+
+<div id="modalRoot"></div>
+
+<script>
+const PAGE_SIZE = 10;
+const TODAY = new Date().toISOString().slice(0,10);
+const storeKey = "logitrack-definitivo-v7";
+let currentRole = "admin";
+let selectedRole = "admin";
+let currentView = "dashboard";
+let selectedDate = TODAY;
+let searchTerm = "";
+let pageState = {orders:1, packing:1, dispatch:1, users:1, drivers:1, history:1};
+let fillState = null;
+let selectedKpi = "general";
+let currentUser = null;
+
+const roleMeta = {
+  admin:{label:"Administrador", name:"Daniel Torres", accent:"#1d6fff", accent2:"#00c2ff"},
+  packing:{label:"Empacador", name:"Carlos Ramírez", accent:"#ff8a00", accent2:"#ffb020"},
+  dispatch:{label:"Despacho", name:"Luis Ramírez", accent:"#39d353", accent2:"#22c55e"}
+};
+
+let state = loadState();
+
+function uid(){ return Math.random().toString(36).slice(2,10); }
+function nowTime(){ return new Date().toLocaleTimeString("es-CO",{hour:"2-digit",minute:"2-digit",hour12:true}); }
+function daysDiff(a,b){ return Math.floor((new Date(b+"T00:00:00") - new Date(a+"T00:00:00"))/(24*60*60*1000)); }
+function save(obj=state){ localStorage.setItem(storeKey, JSON.stringify(obj)); }
+function toast(msg){
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(t._h);
+  t._h = setTimeout(()=>t.classList.remove("show"),2400);
+}
+function cleanup(obj){
+  Object.keys(obj.orders||{}).forEach(date=>{
+    if(daysDiff(date, TODAY) > 15) delete obj.orders[date];
+  });
+  save(obj);
+}
+function makeRows(){
+  return Array.from({length:20},(_,i)=>({
+    id:uid(), seq:i+1, orderNo:"", items:"", picker:"", start:"", end:"", state:"",
+    invoice:"", packer:"", packingTime:"",
+    dispatchState:"", driverId:"", driverName:"", plate:"", dispatchTime:"", cr2:"",
+    createdAt:TODAY
+  }));
+}
+function loadState(){
+  const saved = localStorage.getItem(storeKey);
+  if(saved){
+    try{
+      const parsed = JSON.parse(saved);
+      (parsed.users||[]).forEach(u=>{
+        if(typeof u.canViewHistory === "undefined") u.canViewHistory = (u.role === "admin");
+      });
+      cleanup(parsed);
+      return parsed;
+    }catch(e){}
+  }
+  const fresh = {
+    users:[
+      {id:uid(), name:"Super Admin", user:"superadmin", password:"123456789", role:"admin", protected:true, canViewHistory:true}
+    ],
+    drivers:[],
+    orders:{},
+    history:[]
+  };
+  fresh.orders[TODAY] = makeRows();
+  save(fresh);
+  return fresh;
+}
+function seedRows(rows, s=state){
+  const pickers = s.users.filter(u=>u.role==="picker").map(u=>u.name);
+  const drivers = s.drivers;
+  const itemList = [48,32,65,21,15,75,40,18,54,29,37,62,28,19,44,51,22,31,47,60];
+  for(let i=0;i<20;i++){
+    rows[i].orderNo = String(2001+i);
+    rows[i].items = String(itemList[i]);
+    rows[i].picker = pickers[i % pickers.length] || "Juan Pérez";
+    rows[i].start = ["08:15 AM","08:25 AM","08:40 AM","09:00 AM","09:15 AM","09:30 AM","09:40 AM","09:55 AM","10:10 AM","10:25 AM"][i%10];
+    rows[i].state = "EN ELABORACIÓN";
+  }
+  rows[0].invoice="FAC001245"; rows[0].state="CUMPLIDO"; rows[0].packer="Carlos Ramírez"; rows[0].packingTime="09:15 AM"; rows[0].dispatchState="EN PLANILLERO";
+  rows[1].invoice="FAC001246"; rows[1].state="CUMPLIDO"; rows[1].packer="Carlos Ramírez"; rows[1].packingTime="09:26 AM"; rows[1].dispatchState="EN RUTA"; rows[1].driverId=drivers[0]?.id||""; rows[1].driverName=drivers[0]?.name||""; rows[1].plate=drivers[0]?.plate||""; rows[1].dispatchTime="10:05 AM";
+  rows[2].invoice="FAC001247"; rows[2].state="CUMPLIDO"; rows[2].packer="Carlos Ramírez"; rows[2].packingTime="09:32 AM"; rows[2].dispatchState="ENTREGADO"; rows[2].driverId=drivers[1]?.id||""; rows[2].driverName=drivers[1]?.name||""; rows[2].plate=drivers[1]?.plate||""; rows[2].dispatchTime="10:50 AM";
+}
+function rowsForDate(date){
+  cleanup(state);
+  if(daysDiff(date, TODAY)>15) return null;
+  if(!state.orders[date]) state.orders[date] = makeRows();
+  return state.orders[date];
+}
+function currentRows(){ return rowsForDate(selectedDate) || []; }
+function setTheme(role){
+  const meta = roleMeta[role];
+  document.documentElement.style.setProperty("--accent", meta.accent);
+  document.documentElement.style.setProperty("--accent2", meta.accent2);
+}
+function roleLabel(role){
+  return ({admin:"Administrador", packing:"Empacador", dispatch:"Despacho", picker:"Picking / Separador"})[role] || role;
+}
+function addHistory(msg, role){
+  const actor = currentUser ? `${currentUser.name} (${currentUser.user})` : "Sistema";
+  state.history.push({id:uid(), date:selectedDate, time:nowTime(), msg, role, user:actor});
+  if(state.history.length>220) state.history = state.history.slice(-220);
+  save();
+}
+
+/* Login */
+document.querySelectorAll(".role-card").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    document.querySelectorAll(".role-card").forEach(b=>b.classList.remove("active"));
+    btn.classList.add("active");
+    selectedRole = btn.dataset.role;
+    setTheme(selectedRole);
+    clearLoginError();
+  });
+});
+["loginUser","loginPass"].forEach(id=>{
+  const el=document.getElementById(id);
+  if(el) el.addEventListener("input", clearLoginError);
+});
+document.getElementById("eyeBtn").addEventListener("click",()=>{
+  const pass = document.getElementById("loginPass");
+  const btn = document.getElementById("eyeBtn");
+  const showing = pass.type === "text";
+  pass.type = showing ? "password" : "text";
+  btn.classList.toggle("showing", !showing);
+  pass.focus();
+});
+document.getElementById("enterBtn").addEventListener("click",()=>enter(selectedRole));
+
+function showLoginError(msg){
+  const box = document.getElementById("loginError");
+  if(!box) return;
+  box.textContent = msg;
+  box.classList.add("show");
+}
+function clearLoginError(){
+  const box = document.getElementById("loginError");
+  if(!box) return;
+  box.textContent = "";
+  box.classList.remove("show");
+}
+function enter(role){
+  const userValue = document.getElementById("loginUser").value.trim();
+  const passValue = document.getElementById("loginPass").value;
+  clearLoginError();
+
+  if(!userValue){
+    showLoginError("Ingresa un usuario para continuar.");
+    return;
+  }
+  if(!passValue){
+    showLoginError("Ingresa la contraseña para continuar.");
+    return;
+  }
+
+  const found = state.users.find(u => (u.user || "").toLowerCase() === userValue.toLowerCase());
+
+  if(!found){
+    showLoginError("Usuario no encontrado. Verifica que el usuario esté escrito correctamente.");
+    return;
+  }
+
+  if((found.password || "") !== passValue){
+    showLoginError("Contraseña incorrecta. Verifica la contraseña e inténtalo nuevamente.");
+    return;
+  }
+
+  if(found.role !== role){
+    showLoginError(`Este usuario está registrado como ${roleLabel(found.role)}, no como ${roleLabel(role)}. Verifica que estés seleccionando el rol correcto.`);
+    return;
+  }
+
+  currentUser = found;
+  currentRole = role;
+  setTheme(role);
+  selectedDate = TODAY;
+  searchTerm = "";
+  Object.keys(pageState).forEach(k=>pageState[k]=1);
+  selectedKpi = role==="admin" ? "general" : role==="packing" ? "packing" : "dispatch";
+  currentView = role==="admin" ? "dashboard" : role==="packing" ? "packing" : "dispatch";
+  document.getElementById("login").classList.add("hidden");
+  document.getElementById("app").classList.remove("hidden");
+  document.getElementById("datePicker").value = TODAY;
+  document.getElementById("globalSearch").value = "";
+  setupNav();
+  setupUserBox();
+  addHistory("Inicio de sesión", roleLabel(role));
+  showView(currentView);
+}
+function logout(){
+  if(currentUser) addHistory("Cierre de sesión", roleLabel(currentRole));
+  currentUser = null;
+  document.getElementById("app").classList.add("hidden");
+  document.getElementById("login").classList.remove("hidden");
+}
+function setupUserBox(){
+  const meta = roleMeta[currentRole];
+  const displayName = currentUser ? currentUser.name : meta.name;
+  document.getElementById("userName").textContent = displayName;
+  document.getElementById("userRole").textContent = meta.label;
+  document.getElementById("avatar").textContent = displayName.split(" ").map(x=>x[0]).join("").slice(0,2).toUpperCase();
+}
+function canSeeHistory(){
+  return currentRole === "admin" || !!(currentUser && currentUser.canViewHistory);
+}
+function setupNav(){
+  const navMap = {
+    admin:[
+      ["dashboard","Dashboard","▦"],["orders","Pedidos","▤"],["packing","Empaque","▣"],
+      ["dispatch","Despacho","▸"],["kpi","KPI","◉"],["reports","Reportes","▥"],
+      ["users","Usuarios","♙"],["drivers","Conductores","☷"]
+    ],
+    packing:[["packing","Empaque","▣"],["kpi","KPI","◉"]],
+    dispatch:[["dispatch","Despacho","▸"],["kpi","KPI","◉"],["drivers","Conductores","☷"]]
+  };
+  const items = [...navMap[currentRole]];
+  if(canSeeHistory()) items.push(["history","Historial","◷"]);
+  if(currentRole === "admin") items.push(["settings","Configuración","⚙"]);
+  const nav = document.getElementById("nav");
+  nav.innerHTML = items.map(n=>`<button data-view="${n[0]}"><span class="ico">${n[2]}</span>${n[1]}</button>`).join("");
+  nav.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.view)));
+}
+document.getElementById("datePicker").addEventListener("change",e=>{
+  selectedDate=e.target.value;
+  Object.keys(pageState).forEach(k=>pageState[k]=1);
+  renderCurrent();
+  lastRealtimeSnapshot = realtimeSnapshot();
+});
+document.getElementById("globalSearch").addEventListener("input",e=>{
+  searchTerm=e.target.value;
+  Object.keys(pageState).forEach(k=>pageState[k]=1);
+  renderCurrent();
+});
+function showView(view){
+  currentView = view;
+  document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
+  document.getElementById("view-"+view).classList.add("active");
+  document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===view));
+  const titles = {
+    dashboard:["Panel Administrador","Control total de pedidos, usuarios, empaque y despacho."],
+    orders:["Gestión de Pedidos","Planilla operativa con autollenado tipo Excel."],
+    packing:["Panel Empacador","Registro de factura con edición limitada y validaciones."],
+    dispatch:["Panel Despacho","Asignación de conductores y control de entregas."],
+    kpi:["KPI","Indicadores visuales separados por rol y tipo de operación."],
+    reports:["Reportes","Productividad diaria por picking, empaque y despacho."],
+    users:["Usuarios","Crear y eliminar administradores, empacadores, despachadores y picking."],
+    drivers:["Conductores","Registro de conductores y placas vinculadas."],
+    history:["Historial","Eventos automáticos y acciones recientes."],
+    settings:["Configuración","Reglas operativas principales."]
+  };
+  document.getElementById("pageTitle").textContent = titles[view][0];
+  document.getElementById("pageSub").textContent = titles[view][1];
+  renderCurrent();
+}
+function renderCurrent(){
+  if(currentView==="dashboard") renderDashboard();
+  if(currentView==="orders") renderOrders();
+  if(currentView==="packing") renderPacking();
+  if(currentView==="dispatch") renderDispatch();
+  if(currentView==="kpi") renderKpi();
+  if(currentView==="reports") renderReports();
+  if(currentView==="users") renderUsers();
+  if(currentView==="drivers") renderDrivers();
+  if(currentView==="history") renderHistory();
+  if(currentView==="settings") renderSettings();
+  setTimeout(refreshSummaryCards, 0);
+}
+function unavailableHTML(){
+  return `<div class="panel"><div class="empty"><h2>Fecha no disponible</h2><p>Esta fecha supera la retención máxima de 15 días.</p></div></div>`;
+}
+
+/* Data helpers */
+function indexedRows(rows=currentRows()){
+  return rows.map((r,idx)=>({r,idx}));
+}
+function rowText(r){
+  return [r.seq,r.orderNo,r.items,r.picker,r.start,r.end,r.state,r.invoice,r.packer,r.packingTime,r.dispatchState,r.driverName,r.plate,r.dispatchTime,r.cr2||""].join(" ").toLowerCase();
+}
+function filterItems(items){
+  const term = searchTerm.trim().toLowerCase();
+  if(!term) return items;
+  return items.filter(({r})=>rowText(r).includes(term));
+}
+function paginate(items,key){
+  const totalPages = Math.max(1, Math.ceil(items.length/PAGE_SIZE));
+  if(pageState[key]>totalPages) pageState[key]=totalPages;
+  const page=pageState[key];
+  const start=(page-1)*PAGE_SIZE;
+  return {page,totalPages,total:items.length,items:items.slice(start,start+PAGE_SIZE)};
+}
+function paginationHTML(key,total,page,totalPages){
+  return `<div class="pagination">
+    <div>Mostrando ${total?((page-1)*PAGE_SIZE+1):0} a ${Math.min(page*PAGE_SIZE,total)} de ${total} registros</div>
+    <div class="pages">
+      <button class="page-btn" onclick="setPage('${key}',${Math.max(1,page-1)})">‹</button>
+      ${Array.from({length:totalPages},(_,i)=>`<button class="page-btn ${page===i+1?'active':''}" onclick="setPage('${key}',${i+1})">${i+1}</button>`).join("")}
+      <button class="page-btn" onclick="setPage('${key}',${Math.min(totalPages,page+1)})">›</button>
+    </div>
+  </div>`;
+}
+function setPage(key,num){ pageState[key]=num; renderCurrent(); }
+function summary(rows=currentRows()){
+  return {
+    total: rows.filter(r=>r.orderNo).length,
+    base: rows.length,
+    items: rows.reduce((a,r)=>a+(+r.items||0),0),
+    elaboration: rows.filter(r=>r.state==="EN ELABORACIÓN").length,
+    done: rows.filter(r=>r.state==="CUMPLIDO").length,
+    cancel: rows.filter(r=>r.state==="ANULADO").length,
+    invoiced: rows.filter(r=>r.invoice).length,
+    plan: rows.filter(r=>r.dispatchState==="EN PLANILLERO").length,
+    route: rows.filter(r=>r.dispatchState==="EN RUTA").length,
+    delivered: rows.filter(r=>r.dispatchState==="ENTREGADO").length
+  };
+}
+function summaryCards(type="admin"){
+  const s = summary();
+  let cards = [];
+  if(type==="admin" || type==="orders"){
+    cards = [
+      ["▦","Pedidos del día",s.total],["▣","En elaboración",s.elaboration],["✓","Cumplidos",s.done],
+      ["×","Anulados",s.cancel],["□","Facturados",s.invoiced],["▤","Items",s.items]
+    ];
+  } else if(type==="packing"){
+    cards = [
+      ["□","Facturados",s.invoiced],
+      ["✓","Cumplidos",s.done],
+      ["◷","Por empacar",Math.max(0,s.total-s.invoiced)]
+    ];
+  } else if(type==="dispatch"){
+    cards = [
+      ["□","Facturados",s.invoiced],
+      ["▥","En planillero",s.plan],
+      ["▸","En ruta",s.route],
+      ["✓","Entregados",s.delivered],
+      ["☷","Conductores",state.drivers.length]
+    ];
+  }
+  return `<div class="summary-grid" id="summaryGrid">${cards.map(c=>`<div class="summary-card"><div class="summary-row"><div class="summary-icon">${c[0]}</div><div><span>${c[1]}</span><strong>${c[2]}</strong></div></div></div>`).join("")}</div>`;
+}
+
+function currentSummaryType(){
+  if(currentView === "packing" || currentRole === "packing") return "packing";
+  if(currentView === "dispatch" || currentRole === "dispatch") return "dispatch";
+  return "admin";
+}
+function refreshSummaryCards(){
+  const grid = document.getElementById("summaryGrid");
+  if(!grid) return;
+  grid.outerHTML = summaryCards(currentSummaryType());
+}
+function refreshRealtimeUI(options={}){
+  refreshSummaryCards();
+  if(options.renderKpi && currentView === "kpi") renderKpi();
+  lastRealtimeSnapshot = realtimeSnapshot();
+}
+let lastRealtimeSnapshot = "";
+function realtimeSnapshot(){
+  const rows = rowsForDate(selectedDate) || [];
+  return JSON.stringify({
+    role:currentRole,
+    view:currentView,
+    date:selectedDate,
+    summary:summary(rows),
+    drivers:state.drivers.length,
+    rows:rows.map(r=>[
+      r.orderNo,r.items,r.picker,r.state,r.invoice,r.packer,r.packingTime,
+      r.dispatchState,r.driverId,r.driverName,r.plate,r.dispatchTime,r.cr2||""
+    ])
+  });
+}
+function syncRealtimeFromStorage(force=false){
+  const raw = localStorage.getItem(storeKey);
+  if(!raw) return;
+  try{
+    const parsed = JSON.parse(raw);
+    state = parsed;
+    const snap = realtimeSnapshot();
+    if(force || snap !== lastRealtimeSnapshot){
+      lastRealtimeSnapshot = snap;
+      refreshSummaryCards();
+      const active = document.activeElement;
+      const editing = active && (active.tagName === "INPUT" || active.tagName === "SELECT");
+      if(!editing && (currentView === "packing" || currentView === "dispatch" || currentView === "kpi")){
+        renderCurrent();
+      }
+    }else{
+      refreshSummaryCards();
+    }
+  }catch(e){}
+}
+
+function statusBadge(v){
+  if(!v) return `<span class="badge b-empty">SIN ESTADO</span>`;
+  const cls = v==="CUMPLIDO" ? "b-done" : v==="ANULADO" ? "b-cancel" : "b-elab";
+  return `<span class="badge ${cls}">${v}</span>`;
+}
+function dispatchBadge(v){
+  const value = v || "EN PLANILLERO";
+  const cls = value==="ENTREGADO" ? "b-done" : value==="EN RUTA" ? "b-route" : "b-empty";
+  return `<span class="badge ${cls}">${value}</span>`;
+}
+
+
+function normalizeCode(value){
+  return String(value || "").trim().toUpperCase();
+}
+function isDuplicateOrderNo(value, currentIndex){
+  const normalized = normalizeCode(value);
+  if(!normalized) return false;
+  return currentRows().some((r,i)=> i !== currentIndex && normalizeCode(r.orderNo) === normalized);
+}
+function isDuplicateInvoice(value, currentIndex){
+  const normalized = normalizeCode(value);
+  if(!normalized) return false;
+  return currentRows().some((r,i)=> i !== currentIndex && normalizeCode(r.invoice) === normalized);
+}
+
+/* Views */
+function renderDashboard(){
+  const root=document.getElementById("view-dashboard");
+  const rows=rowsForDate(selectedDate);
+  if(!rows){ root.innerHTML=unavailableHTML(); return; }
+  const active = filterItems(indexedRows(rows)).filter(x=>x.r.orderNo);
+  const paged = paginate(active,"orders");
+  root.innerHTML = `
+    ${summaryCards("admin")}
+    <div class="split">
+      <div class="panel">
+        <div class="panel-head">
+          <div><h2>Vista operativa del día</h2><p>Resumen principal con contadores visibles.</p></div>
+          <div><button class="btn" onclick="showView('kpi')">Ver KPI</button> <button class="btn accent" onclick="showView('orders')">Abrir pedidos</button></div>
+        </div>
+        ${active.length ? orderTableHTML(paged.items,"preview") : '<div class="empty">No hay pedidos para esta búsqueda.</div>'}
+        ${active.length ? paginationHTML("orders",active.length,paged.page,paged.totalPages) : ''}
+      </div>
+      <div class="card">
+        <h3>Flujo automático</h3>
+        <p>Al asignar separador, LOGITRACK coloca la hora de inicio y cambia el estado a EN ELABORACIÓN. Al facturar desde empaque, cambia a CUMPLIDO y queda listo para despacho.</p>
+      </div>
+    </div>`;
+}
+function getPickerNames(){ return state.users.filter(u=>u.role==="picker").map(u=>u.name); }
+function orderTableHTML(items,mode="admin"){
+  const pickers = getPickerNames();
+  return `<div class="table-wrap"><table>
+    <thead><tr><th>#</th><th>Nro Pedido</th><th>Nro de items</th><th>Separador</th><th>Hora Inicio</th><th>Hora Fin</th><th>Estado</th></tr></thead>
+    <tbody>${items.map(({r,idx})=>`
+      <tr data-row="${idx}">
+        <td>${r.seq}</td>
+        <td class="fillable-cell">
+          ${mode==="admin" ? `<input class="cell-input" value="${r.orderNo||''}" placeholder="Manual" oninput="updateOrderField(${idx},'orderNo',this.value)" onblur="validateOrderNo(${idx},this)" onkeydown="orderNoKey(event,${idx},this)"><span class="fill-handle" data-index="${idx}" title="CTRL + clic derecho y arrastra"></span>` : (r.orderNo||"—")}
+        </td>
+        <td>${mode==="admin" ? `<input class="cell-input" value="${r.items||''}" placeholder="0" oninput="updateOrderField(${idx},'items',this.value)" onkeydown="lastRowEnter(event,${idx})">` : (r.items||"—")}</td>
+        <td>${mode==="admin" ? `<input list="pickersList" class="cell-input" value="${r.picker||''}" placeholder="Asignar" oninput="setPicker(${idx},this.value)" onkeydown="lastRowEnter(event,${idx})">` : (r.picker||"—")}</td>
+        <td>${mode==="admin" ? `<input id="start-${idx}" class="cell-input" value="${r.start||''}" placeholder="CTRL + H" onkeydown="hourKey(event,${idx},'start',this);lastRowEnter(event,${idx})">` : (r.start||"—")}</td>
+        <td>${mode==="admin" ? `<input class="cell-input" value="${r.end||''}" placeholder="CTRL + H" onkeydown="hourKey(event,${idx},'end',this);lastRowEnter(event,${idx})">` : (r.end||"—")}</td>
+        <td id="state-${idx}">${mode==="admin" ? stateSelect(idx,r.state) : statusBadge(r.state)}</td>
+      </tr>`).join("")}</tbody>
+  </table><datalist id="pickersList">${pickers.map(p=>`<option value="${p}">`).join("")}</datalist></div>`;
+}
+function renderOrders(){
+  const root=document.getElementById("view-orders");
+  const rows=rowsForDate(selectedDate);
+  if(!rows){ root.innerHTML=unavailableHTML(); return; }
+  const filtered = filterItems(indexedRows(rows));
+  const paged = paginate(filtered,"orders");
+  root.innerHTML = `
+    ${summaryCards("orders")}
+    <div class="info"><b>Autollenado:</b> escribe un número en <b>Nro Pedido</b>, toma la esquina inferior derecha de la celda y usa <b>CTRL + clic derecho sostenido</b> arrastrando hacia abajo.</div>
+    <div class="panel">
+      <div class="panel-head">
+        <div><h2>Pedidos del día</h2><p>20 filas base, 10 visibles por página.</p></div>
+        <div><button class="btn" onclick="resetDay()">Reiniciar día</button> <button class="btn" onclick="addOrderRow()">Agregar fila</button> <button class="btn accent" onclick="showView('reports')">Reportes</button></div>
+      </div>
+      ${orderTableHTML(paged.items,"admin")}
+      ${paginationHTML("orders",filtered.length,paged.page,paged.totalPages)}
+    </div>`;
+  attachFillHandles();
+}
+function renderPacking(){
+  const root=document.getElementById("view-packing");
+  const rows=rowsForDate(selectedDate);
+  if(!rows){ root.innerHTML=unavailableHTML(); return; }
+  const filtered = filterItems(indexedRows(rows));
+  const paged = paginate(filtered,"packing");
+  root.innerHTML = `
+    ${summaryCards("packing")}
+    <div class="panel">
+      <div class="panel-head">
+        <div><h2>Pedidos de empaque</h2><p>Factura máximo 10 caracteres. Requiere items y separador.</p></div>
+        <button class="btn accent" onclick="showView('kpi')">KPI de empaque</button>
+      </div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>#</th><th>Nro Pedido</th><th>Nro de items</th><th>Nro Factura</th><th>Estado</th><th>Separador</th><th>Responsable</th><th>Hora Empaque</th></tr></thead>
+        <tbody>${paged.items.map(({r,idx})=>{
+          const blocked = !(r.picker && r.items);
+          return `<tr>
+            <td>${r.seq}</td><td>${r.orderNo||"—"}</td><td>${r.items||"—"}</td>
+            <td><input class="cell-input" maxlength="10" value="${r.invoice||''}" ${blocked?'readonly':''} placeholder="${blocked?'Requiere items y separador':'Ingresar factura'}" oninput="invoiceInput(${idx},this)" onblur="validateInvoice(${idx},this)" onkeydown="invoiceKey(event,${idx},this)"></td>
+            <td id="pack-state-${idx}">${statusBadge(r.state)}</td><td>${r.picker||"—"}</td><td id="packer-${idx}">${r.packer||"—"}</td><td id="packingTime-${idx}">${r.packingTime||"—"}</td>
+          </tr>`}).join("")}</tbody>
+      </table></div>
+      ${paginationHTML("packing",filtered.length,paged.page,paged.totalPages)}
+    </div>`;
+}
+function renderDispatch(){
+  const root=document.getElementById("view-dispatch");
+  const rows=rowsForDate(selectedDate);
+  if(!rows){ root.innerHTML=unavailableHTML(); return; }
+  const filtered = filterItems(indexedRows(rows).filter(x=>x.r.invoice));
+  const paged = paginate(filtered,"dispatch");
+  root.innerHTML = `
+    ${summaryCards("dispatch")}
+    <div class="panel">
+      <div class="panel-head">
+        <div><h2>Gestión de despachos</h2><p>Solo aparecen pedidos facturados.</p></div>
+        <div><button class="btn" onclick="showView('kpi')">KPI de despacho</button> <button class="btn accent" onclick="openDriverModal()">Registrar conductor</button></div>
+      </div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Nro Factura</th><th>Nro Pedido</th><th>Responsable</th><th>Hora Empaque</th><th>Estado</th><th>Conductor</th><th>Placa</th><th>Hora Despacho</th><th>CR-2</th></tr></thead>
+        <tbody>${paged.items.length ? paged.items.map(({r,idx})=>`
+          <tr>
+            <td>${r.invoice}</td><td>${r.orderNo||"—"}</td><td>${r.packer||"—"}</td><td>${r.packingTime||"—"}</td>
+            <td>${dispatchSelect(r.id,r.dispatchState)}</td><td>${driverSelect(r.id,r.driverId)}</td><td id="plate-${r.id}">${r.plate||"—"}</td>
+            <td><input class="cell-input" value="${r.dispatchTime||''}" placeholder="CTRL + H" onkeydown="dispatchHourKey(event,'${r.id}',this)"></td>
+            <td><input class="cell-input" style="width:90px;min-width:80px" type="text" inputmode="numeric" maxlength="6" value="${r.cr2||''}" placeholder="CR-2" title="Número CR-2 (hasta 6 dígitos)" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,6)" onchange="setCr2('${r.id}',this.value)"></td>
+          </tr>`).join("") : `<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:34px">No hay pedidos facturados para esta búsqueda.</td></tr>`}</tbody>
+      </table></div>
+      ${paginationHTML("dispatch",filtered.length,paged.page,paged.totalPages)}
+    </div>`;
+}
+
+/* KPI */
+function renderKpi(){
+  const root=document.getElementById("view-kpi");
+  const rows=rowsForDate(selectedDate);
+  if(!rows){ root.innerHTML=unavailableHTML(); return; }
+
+  let options = "";
+  if(currentRole==="admin"){
+    options = `
+      <option value="general">General del día</option>
+      <option value="picking">Picking / Separadores</option>
+      <option value="packing">Empaque</option>
+      <option value="dispatch">Despacho</option>
+      <option value="drivers">Conductores</option>`;
+  } else if(currentRole==="packing"){
+    selectedKpi = "packing";
+    options = `<option value="packing">Empaque</option>`;
+  } else {
+    selectedKpi = "dispatch";
+    options = `<option value="dispatch">Despacho</option>`;
+  }
+
+  root.innerHTML = `
+    ${summaryCards(currentRole==="packing"?"packing":currentRole==="dispatch"?"dispatch":"admin")}
+    <div class="panel">
+      <div class="kpi-toolbar">
+        <div><h2 style="margin:0;font-size:21px">Análisis KPI</h2><p style="margin:4px 0 0;color:var(--muted);font-size:13px">Selecciona el tipo de indicador que quieres estudiar.</p></div>
+        <select class="cell-select" onchange="selectedKpi=this.value;renderKpi()">${options}</select>
+      </div>
+      ${kpiContent(selectedKpi,rows)}
+    </div>`;
+  const select = root.querySelector(".kpi-toolbar select");
+  if(select) select.value = selectedKpi;
+}
+function kpiContent(type,rows){
+  const s=summary(rows);
+  if(type==="general"){
+    return `<div class="chart-grid">
+      ${donutCard("Estados del día",[
+        ["Cumplidos",s.done,"var(--green)"],["En elaboración",s.elaboration,"var(--orange)"],["Anulados",s.cancel,"var(--red)"],["Sin factura",Math.max(0,s.total-s.invoiced),"var(--blue)"]
+      ],s.total)}
+      ${barCard("Volumen por estado",[
+        ["En elaboración",s.elaboration],["Cumplidos",s.done],["Anulados",s.cancel],["Facturados",s.invoiced],["Entregados",s.delivered]
+      ])}
+      ${lineCard("Tendencia por hora",hourSeries(rows))}
+      ${barCard("Pedidos con más items",rows.filter(r=>r.orderNo).slice().sort((a,b)=>(+b.items||0)-(+a.items||0)).slice(0,6).map(r=>[r.orderNo,+r.items||0]))}
+    </div>`;
+  }
+  if(type==="picking"){
+    const byPicker = aggregate(rows,"picker","count");
+    const itemsByPicker = aggregate(rows,"picker","items");
+    return `<div class="chart-grid">
+      ${barCard("Pedidos por separador",byPicker.map(x=>[x.name,x.value]))}
+      ${barCard("Items por separador",itemsByPicker.map(x=>[x.name,x.value]))}
+      ${lineCard("Inicio de picking por hora",hourSeries(rows,"start"))}
+      ${donutCard("Picking vs pendientes",[
+        ["Con separador",rows.filter(r=>r.picker).length,"var(--green)"],["Sin separador",rows.filter(r=>!r.picker).length,"var(--orange)"]
+      ],rows.length)}
+    </div>`;
+  }
+  if(type==="packing"){
+    const byPacker = aggregate(rows,"packer","count");
+    return `<div class="chart-grid">
+      ${donutCard("Facturación",[
+        ["Facturados",s.invoiced,"var(--green)"],["Pendientes",Math.max(0,s.total-s.invoiced),"var(--orange)"]
+      ],s.total)}
+      ${barCard("Pedidos por empacador",byPacker.map(x=>[x.name,x.value]))}
+      ${lineCard("Empaques por hora",hourSeries(rows,"packingTime"))}
+      ${barCard("Pedidos facturados",rows.filter(r=>r.invoice).map(r=>[r.orderNo,+r.items||1]).slice(0,8))}
+    </div>`;
+  }
+  if(type==="dispatch"){
+    return `<div class="chart-grid">
+      ${donutCard("Estados de despacho",[
+        ["Planillero",s.plan,"#94a3b8"],["En ruta",s.route,"var(--blue)"],["Entregados",s.delivered,"var(--green)"]
+      ],Math.max(1,s.invoiced))}
+      ${barCard("Pedidos por conductor",aggregate(rows,"driverName","count").map(x=>[x.name,x.value]))}
+      ${lineCard("Despachos por hora",hourSeries(rows,"dispatchTime"))}
+      ${barCard("Items despachados por conductor",aggregate(rows,"driverName","items").map(x=>[x.name,x.value]))}
+    </div>`;
+  }
+  if(type==="drivers"){
+    return `<div class="chart-grid">
+      ${barCard("Mercancía por conductor",aggregate(rows,"driverName","items").map(x=>[x.name,x.value]))}
+      ${barCard("Pedidos entregados por conductor",aggregate(rows.filter(r=>r.dispatchState==="ENTREGADO"),"driverName","count").map(x=>[x.name,x.value]))}
+      ${donutCard("Uso de flota",[
+        ["Asignados",rows.filter(r=>r.driverName).length,"var(--green)"],["Sin conductor",rows.filter(r=>r.invoice && !r.driverName).length,"var(--orange)"]
+      ],Math.max(1,rows.filter(r=>r.invoice).length))}
+      ${lineCard("Actividad de despacho",hourSeries(rows,"dispatchTime"))}
+    </div>`;
+  }
+  return "";
+}
+function donutCard(title,items,total){
+  total = total || items.reduce((a,b)=>a+b[1],0) || 1;
+  let deg=0;
+  const stops=items.map(([name,val,color])=>{
+    const start=deg;
+    deg += (val/total)*360;
+    return `${color} ${start}deg ${deg}deg`;
+  }).join(",");
+  return `<div class="chart-card">
+    <h3>${title}</h3>
+    <div class="donut-wrap">
+      <div class="donut" style="background:conic-gradient(${stops})"><div class="donut-center"><div><strong>${total}</strong><span>Total</span></div></div></div>
+      <div class="legend">${items.map(([name,val,color])=>`<div class="legend-row"><span><i class="dot" style="background:${color}"></i>${name}</span><b>${val}</b></div>`).join("")}</div>
+    </div>
+  </div>`;
+}
+function barCard(title,items){
+  const clean = items.filter(x=>x[0] && x[1]!==undefined).slice(0,8);
+  const max = Math.max(1,...clean.map(x=>+x[1]||0));
+  return `<div class="chart-card">
+    <h3>${title}</h3>
+    <div class="bars">${clean.length?clean.map(([name,val])=>`<div class="bar-row"><div class="bar-name">${name}</div><div class="bar-track"><div class="bar-fill" style="width:${Math.max(4,(val/max)*100)}%"></div></div><b>${val}</b></div>`).join(""):`<div class="empty" style="padding:42px">Sin datos todavía.</div>`}</div>
+  </div>`;
+}
+function lineCard(title,series){
+  const max = Math.max(1,...series.map(x=>x[1]));
+  const points = series.map((x,i)=>{
+    const px = (i/(series.length-1))*100;
+    const py = 90 - (x[1]/max)*75;
+    return `${px},${py}`;
+  }).join(" ");
+  return `<div class="chart-card">
+    <h3>${title}</h3>
+    <div class="line-chart">
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+        <polyline fill="none" stroke="rgba(255,255,255,.13)" stroke-width="1" points="0,90 100,90"></polyline>
+        <polyline fill="none" stroke="var(--accent2)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="${points}"></polyline>
+        ${series.map((x,i)=>{const px=(i/(series.length-1))*100; const py=90-(x[1]/max)*75; return `<circle cx="${px}" cy="${py}" r="1.8" fill="var(--accent2)"></circle>`}).join("")}
+      </svg>
+    </div>
+    <div class="line-labels">${series.map(x=>`<span>${x[0]}</span>`).join("")}</div>
+  </div>`;
+}
+function hourSeries(rows,field="start"){
+  const labels=["08","09","10","11","12","13","14"];
+  const vals = labels.map(h=>[h,0]);
+  rows.forEach(r=>{
+    const value = r[field] || "";
+    const m = value.match(/(\d{1,2}):/);
+    if(m){
+      let h = String(m[1]).padStart(2,"0");
+      const item = vals.find(x=>x[0]===h);
+      if(item) item[1] += 1;
+    }
+  });
+  return vals;
+}
+function aggregate(rows,field,mode){
+  const map = {};
+  rows.forEach(r=>{
+    const key = r[field];
+    if(!key) return;
+    if(!map[key]) map[key] = 0;
+    map[key] += mode==="items" ? (+r.items||0) : 1;
+  });
+  return Object.entries(map).map(([name,value])=>({name,value})).sort((a,b)=>b.value-a.value);
+}
+
+/* Users / drivers / reports */
+function renderReports(){
+  const root=document.getElementById("view-reports");
+  if(currentRole!=="admin"){ root.innerHTML=`<div class="panel"><div class="empty">Solo el administrador puede ver reportes.</div></div>`; return; }
+  const rows=rowsForDate(selectedDate);
+  if(!rows){ root.innerHTML=unavailableHTML(); return; }
+  const active=rows.filter(r=>r.orderNo);
+  const byPicker=aggregateDetailed(active,"picker",r=>r.orderNo);
+  const byPacker=aggregateDetailed(active,"packer",r=>`${r.orderNo} (${r.invoice})`);
+  const byDriver=aggregateDetailed(active,"driverName",r=>`${r.orderNo} · ${r.items||0} ítems`,true);
+  root.innerHTML = `
+    ${summaryCards("admin")}
+    <div class="split">
+      <div class="panel">
+        <div class="panel-head"><div><h2>Reporte detallado del día</h2><p>Productividad ordenada por operación.</p></div><button class="btn accent" onclick="showView('kpi')">Ver KPI</button></div>
+        <div style="padding:20px 22px" class="report-list">
+          <div class="report-item"><h4>Pedidos del día</h4><ul><li>Total: <b>${active.length}</b></li><li>Cumplidos: <b>${active.filter(r=>r.state==="CUMPLIDO").length}</b></li><li>Anulados: <b>${active.filter(r=>r.state==="ANULADO").length}</b></li></ul></div>
+          <div class="report-item"><h4>Picking / Separadores</h4>${detailHTML(byPicker,"pedido(s)")}</div>
+          <div class="report-item"><h4>Empacadores</h4>${detailHTML(byPacker,"pedido(s)")}</div>
+          <div class="report-item"><h4>Conductores y mercancía</h4>${detailHTML(byDriver,"pedido(s)",true)}</div>
+        </div>
+      </div>
+      <div class="card"><h3>Lectura rápida</h3><p>Este reporte muestra quién separó, quién empacó y qué conductor movió más mercancía en el día seleccionado.</p></div>
+    </div>`;
+}
+function aggregateDetailed(rows,field,format,withItems=false){
+  const map={};
+  rows.forEach(r=>{
+    const key=r[field]; if(!key) return;
+    if(!map[key]) map[key]={list:[],items:0};
+    map[key].list.push(format(r));
+    map[key].items += (+r.items||0);
+  });
+  return Object.entries(map).map(([name,v])=>({name,count:v.list.length,items:v.items,list:v.list})).sort((a,b)=>withItems?b.items-a.items:b.count-a.count);
+}
+function detailHTML(items,label,withItems=false){
+  if(!items.length) return `<p style="color:var(--muted);margin:0">Sin datos todavía.</p>`;
+  return items.map(x=>`<div style="margin:0 0 12px"><b>${x.name}</b> · ${x.count} ${label}${withItems?` · ${x.items} ítems`:''}<ul>${x.list.map(v=>`<li>${v}</li>`).join("")}</ul></div>`).join("");
+}
+function renderUsers(){
+  const root=document.getElementById("view-users");
+  if(currentRole!=="admin"){ root.innerHTML=`<div class="panel"><div class="empty">No tienes permiso para ver usuarios.</div></div>`; return; }
+  let users = state.users;
+  const term=searchTerm.trim().toLowerCase();
+  if(term) users=users.filter(u=>`${u.name} ${u.user} ${roleLabel(u.role)}`.toLowerCase().includes(term));
+  const totalPages=Math.max(1,Math.ceil(users.length/PAGE_SIZE));
+  if(pageState.users>totalPages) pageState.users=totalPages;
+  const start=(pageState.users-1)*PAGE_SIZE;
+  const items=users.slice(start,start+PAGE_SIZE);
+  root.innerHTML=`<div class="panel">
+    <div class="panel-head"><div><h2>Usuarios del sistema</h2><p>Los cambios actualizan listas de picking y roles de inmediato.</p></div><button class="btn accent" onclick="openUserModal()">Nuevo usuario</button></div>
+    <div class="table-wrap"><table><thead><tr><th>Nombre</th><th>Usuario</th><th>Rol</th><th>Ver historial</th><th>Acciones</th></tr></thead><tbody>
+      ${items.map(u=>`<tr><td>${u.name}</td><td>${u.user}</td><td>${roleLabel(u.role)}</td><td>${u.canViewHistory || u.role==="admin" ? "Sí" : "No"}</td><td>${u.protected || u.user==="superadmin" ? "Protegido" : `<button class="btn danger" onclick="deleteUser('${u.id}')">Eliminar</button>`}</td></tr>`).join("")}
+    </tbody></table></div>${paginationHTML("users",users.length,pageState.users,totalPages)}
+  </div>`;
+}
+function renderDrivers(){
+  const root=document.getElementById("view-drivers");
+  let drivers=state.drivers;
+  const term=searchTerm.trim().toLowerCase();
+  if(term) drivers=drivers.filter(d=>`${d.name} ${d.plate} ${d.phone}`.toLowerCase().includes(term));
+  const totalPages=Math.max(1,Math.ceil(drivers.length/PAGE_SIZE));
+  if(pageState.drivers>totalPages) pageState.drivers=totalPages;
+  const start=(pageState.drivers-1)*PAGE_SIZE;
+  const items=drivers.slice(start,start+PAGE_SIZE);
+  root.innerHTML=`<div class="panel">
+    <div class="panel-head"><div><h2>Conductores</h2><p>Disponible inmediatamente para asignación de despacho.</p></div><button class="btn accent" onclick="openDriverModal()">Registrar conductor</button></div>
+    <div class="table-wrap"><table><thead><tr><th>Nombre</th><th>Placa</th><th>Teléfono</th><th>Acciones</th></tr></thead><tbody>
+      ${items.map(d=>`<tr><td>${d.name}</td><td>${d.plate}</td><td>${d.phone}</td><td>${currentRole==="admin"?`<button class="btn danger" onclick="deleteDriver('${d.id}')">Eliminar</button>`:"Solo agregar"}</td></tr>`).join("")}
+    </tbody></table></div>${paginationHTML("drivers",drivers.length,pageState.drivers,totalPages)}
+  </div>`;
+}
+function renderHistory(){
+  const root=document.getElementById("view-history");
+  if(!canSeeHistory()){
+    root.innerHTML=`<div class="panel"><div class="empty">No tienes permiso para ver el historial.</div></div>`;
+    return;
+  }
+  let logs=[...state.history].reverse();
+  const term=searchTerm.trim().toLowerCase();
+  if(term) logs=logs.filter(h=>`${h.date} ${h.time} ${h.msg} ${h.role} ${h.user||""}`.toLowerCase().includes(term));
+  const totalPages=Math.max(1,Math.ceil(logs.length/PAGE_SIZE));
+  if(pageState.history>totalPages) pageState.history=totalPages;
+  const start=(pageState.history-1)*PAGE_SIZE;
+  const items=logs.slice(start,start+PAGE_SIZE);
+  root.innerHTML=`<div class="panel"><div class="panel-head"><div><h2>Historial reciente</h2><p>Eventos, acciones y usuario responsable de cada cambio.</p></div></div>
+    <div class="table-wrap"><table><thead><tr><th>Fecha</th><th>Hora</th><th>Usuario</th><th>Evento</th><th>Rol</th></tr></thead><tbody>
+      ${items.length?items.map(h=>`<tr><td>${h.date}</td><td>${h.time}</td><td>${h.user||"Sistema"}</td><td>${h.msg}</td><td>${h.role}</td></tr>`).join(""):`<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:34px">Sin eventos.</td></tr>`}
+    </tbody></table></div>${paginationHTML("history",logs.length,pageState.history,totalPages)}
+  </div>`;
+}
+function renderSettings(){
+  document.getElementById("view-settings").innerHTML=`<div class="panel"><div class="panel-head"><div><h2>Configuración operativa</h2><p>Reglas implementadas.</p></div></div>
+  <div style="padding:22px" class="report-list">
+    <div class="report-item"><h4>Pedidos</h4><ul><li>Cada día inicia con 20 filas en blanco.</li><li>Se pueden agregar más filas con el botón Agregar fila o presionando Enter en la última fila.</li><li>10 visibles por página.</li><li>Retención automática de 15 días.</li></ul></div>
+    <div class="report-item"><h4>Automatizaciones</h4><ul><li>Separador asignado: hora inicio + EN ELABORACIÓN.</li><li>Factura ingresada: CUMPLIDO + responsable + hora de empaque.</li><li>Conductor seleccionado: placa automática.</li></ul></div>
+    <div class="report-item"><h4>Roles</h4><ul><li>superadmin: usuario global inicial.</li><li>Administrador: control completo.</li><li>Empacador: solo factura.</li><li>Despacho: conductores y entregas.</li></ul></div>
+  </div></div>`;
+}
+
+/* Editing logic */
+function updateOrderField(idx,field,value){
+  const rows=currentRows();
+  value = String(value);
+  if(field==="items" || field==="orderNo") value = value.replace(/[^0-9]/g,"");
+  rows[idx][field]=value;
+  save();
+  refreshRealtimeUI();
+}
+function validateOrderNo(idx,input){
+  const rows=currentRows();
+  const value = normalizeCode(input ? input.value : rows[idx].orderNo);
+  if(!value) return true;
+  if(isDuplicateOrderNo(value, idx)){
+    rows[idx].orderNo = "";
+    if(input) input.value = "";
+    toast(`El pedido ${value} ya existe. Cada número de pedido debe ser único.`);
+    save();
+    refreshRealtimeUI();
+    return false;
+  }
+  return true;
+}
+function orderNoKey(e,idx,input){
+  if(e.key !== "Enter") return;
+  e.preventDefault();
+  if(!validateOrderNo(idx,input)) return;
+  const rows=currentRows();
+  if(idx === rows.length - 1) addOrderRow(true);
+}
+function setPicker(idx,value){
+  const rows=currentRows();
+  const r=rows[idx];
+  const previous = r.picker;
+  r.picker=value;
+  if(value.trim()){
+    if(!r.start) r.start=nowTime();
+    r.state="EN ELABORACIÓN";
+  }else if(!r.invoice){
+    r.start="";
+    r.state="";
+  }
+  const startEl=document.getElementById("start-"+idx);
+  if(startEl) startEl.value=r.start||"";
+  const stateEl=document.getElementById("state-"+idx);
+  if(stateEl) stateEl.innerHTML=stateSelect(idx,r.state);
+  if(value.trim() && value!==previous) addHistory(`Pedido ${r.orderNo||"#"+r.seq} asignado a ${value}`, "Administrador");
+  save();
+  refreshRealtimeUI();
+}
+function stateSelect(idx,value){
+  return `<select class="cell-select" onchange="setOrderState(${idx},this.value)">
+    ${["","EN ELABORACIÓN","CUMPLIDO","ANULADO"].map(v=>`<option value="${v}" ${v===value?"selected":""}>${v||"Seleccionar"}</option>`).join("")}
+  </select>`;
+}
+function setOrderState(idx,value){
+  const rows=currentRows();
+  rows[idx].state=value;
+  addHistory(`Estado de pedido ${rows[idx].orderNo||"#"+rows[idx].seq}: ${value||"SIN ESTADO"}`, "Administrador");
+  save();
+  renderCurrent();
+  refreshRealtimeUI();
+}
+function hourKey(e,idx,field,input){
+  if(e.ctrlKey && e.key.toLowerCase()==="h"){
+    e.preventDefault();
+    const r=currentRows()[idx];
+    r[field]=nowTime();
+    input.value=r[field];
+    addHistory(`Hora ${field==="start"?"inicio":"fin"} registrada para pedido ${r.orderNo||"#"+r.seq}`, "Administrador");
+    save();
+  }
+}
+function invoiceInput(idx,input){
+  const r=currentRows()[idx];
+  if(!(r.picker && r.items)){
+    input.value="";
+    toast("Este pedido necesita separador e items antes de facturar.");
+    return;
+  }
+  const val=input.value.toUpperCase().slice(0,10);
+  input.value=val;
+  r.invoice=val;
+  if(val){
+    r.state="CUMPLIDO";
+    r.packer=currentUser ? currentUser.name : roleMeta.packing.name;
+    if(!r.packingTime) r.packingTime=nowTime();
+    if(!r.dispatchState) r.dispatchState="EN PLANILLERO";
+    const packerEl=document.getElementById("packer-"+idx);
+    const timeEl=document.getElementById("packingTime-"+idx);
+    const stateEl=document.getElementById("pack-state-"+idx);
+    if(packerEl) packerEl.textContent=r.packer;
+    if(timeEl) timeEl.textContent=r.packingTime;
+    if(stateEl) stateEl.innerHTML=statusBadge(r.state);
+  }else{
+    r.packer="";
+    r.packingTime="";
+    if(r.state==="CUMPLIDO") r.state="EN ELABORACIÓN";
+  }
+  save();
+  refreshRealtimeUI();
+}
+function validateInvoice(idx,input){
+  const r=currentRows()[idx];
+  const val=normalizeCode(input ? input.value : r.invoice);
+  if(!val) return true;
+  if(isDuplicateInvoice(val, idx)){
+    r.invoice="";
+    r.packer="";
+    r.packingTime="";
+    if(r.state==="CUMPLIDO") r.state="EN ELABORACIÓN";
+    if(input) input.value="";
+    toast(`La factura ${val} ya existe. Cada número de factura debe ser único.`);
+    save();
+    renderCurrent();
+    return false;
+  }
+  return true;
+}
+function invoiceKey(e,idx,input){
+  if(e.key !== "Enter") return;
+  e.preventDefault();
+  validateInvoice(idx,input);
+}
+function dispatchSelect(id,value){
+  const opts=["EN PLANILLERO","EN RUTA","ENTREGADO"];
+  const actual=value||"EN PLANILLERO";
+  return `<select class="cell-select" onchange="setDispatchState('${id}',this.value)">${opts.map(v=>`<option value="${v}" ${v===actual?"selected":""}>${v}</option>`).join("")}</select>`;
+}
+function driverSelect(id,value){
+  return `<select class="cell-select" onchange="setDriver('${id}',this.value)">
+    <option value="">Seleccionar</option>${state.drivers.map(d=>`<option value="${d.id}" ${d.id===value?"selected":""}>${d.name}</option>`).join("")}
+  </select>`;
+}
+function findOrderById(id){ return currentRows().find(r=>r.id===id); }
+function setDispatchState(id,value){
+  const r=findOrderById(id);
+  r.dispatchState=value;
+  addHistory(`Pedido ${r.orderNo||"—"} marcado como ${value}`, "Despacho");
+  save();
+  refreshRealtimeUI();
+}
+function setDriver(id,driverId){
+  const r=findOrderById(id);
+  const d=state.drivers.find(x=>x.id===driverId);
+  r.driverId=driverId;
+  r.driverName=d?d.name:"";
+  r.plate=d?d.plate:"";
+  const plateEl=document.getElementById("plate-"+id);
+  if(plateEl) plateEl.textContent=r.plate||"—";
+  if(d) addHistory(`Conductor ${d.name} asignado al pedido ${r.orderNo||"—"}`, "Despacho");
+  save();
+  refreshRealtimeUI();
+}
+function setCr2(id, value){
+  const r = findOrderById(id);
+  if(!r) return;
+  r.cr2 = String(value).replace(/[^0-9]/g,"").slice(0,6);
+  save();
+}
+function dispatchHourKey(e,id,input){
+  if(e.ctrlKey && e.key.toLowerCase()==="h"){
+    e.preventDefault();
+    const r=findOrderById(id);
+    r.dispatchTime=nowTime();
+    input.value=r.dispatchTime;
+    addHistory(`Hora de despacho registrada para pedido ${r.orderNo||"—"}`, "Despacho");
+    save();
+    refreshRealtimeUI();
+  }
+}
+function resetDay(){
+  if(!confirm("¿Limpiar los pedidos del día y volver a 20 filas en blanco?")) return;
+  state.orders[selectedDate]=makeRows();
+  addHistory("Día reiniciado con 20 filas en blanco","Administrador");
+  save();
+  renderCurrent();
+}
+
+
+function addOrderRow(focusNew=true){
+  const rows = currentRows();
+  const newRow = {
+    id:uid(), seq:rows.length+1, orderNo:"", items:"", picker:"", start:"", end:"", state:"",
+    invoice:"", packer:"", packingTime:"",
+    dispatchState:"", driverId:"", driverName:"", plate:"", dispatchTime:"", cr2:"",
+    createdAt:selectedDate
+  };
+  rows.push(newRow);
+  pageState.orders = Math.ceil(rows.length / PAGE_SIZE);
+  addHistory(`Nueva fila agregada. Total de filas del día: ${rows.length}`, "Administrador");
+  save();
+  renderCurrent();
+  refreshRealtimeUI();
+  toast("Fila agregada.");
+  if(focusNew){
+    setTimeout(()=>{
+      const row = document.querySelector(`tr[data-row="${rows.length-1}"] input`);
+      if(row) row.focus();
+    }, 80);
+  }
+}
+function lastRowEnter(e, idx){
+  if(e.key !== "Enter") return;
+  const rows = currentRows();
+  if(idx === rows.length - 1){
+    e.preventDefault();
+    addOrderRow(true);
+  }
+}
+
+/* Fill handle */
+function attachFillHandles(){
+  document.querySelectorAll(".fill-handle").forEach(el=>{
+    el.addEventListener("contextmenu",e=>e.preventDefault());
+    el.addEventListener("mousedown",startFillDrag);
+  });
+}
+document.addEventListener("contextmenu",e=>{
+  if(e.target.classList.contains("fill-handle")) e.preventDefault();
+});
+function startFillDrag(e){
+  if(!(e.ctrlKey && (e.button===2 || e.button===0))){
+    toast("Usa CTRL + clic derecho sostenido y arrastra.");
+    return;
+  }
+  e.preventDefault();
+  const idx=Number(e.target.dataset.index);
+  const base=parseInt(currentRows()[idx].orderNo,10);
+  if(Number.isNaN(base)){ toast("Primero escribe un Nro Pedido."); return; }
+  fillState={start:idx,end:idx,base};
+  document.body.style.userSelect="none";
+  paintFillRange();
+  showTip(e.clientX,e.clientY);
+}
+document.addEventListener("mousemove",e=>{
+  if(!fillState) return;
+  const tr=e.target.closest && e.target.closest("tr[data-row]");
+  if(tr){
+    const idx=Number(tr.dataset.row);
+    if(idx>=fillState.start){
+      fillState.end=idx;
+      paintFillRange();
+    }
+  }
+  showTip(e.clientX,e.clientY);
+});
+document.addEventListener("mouseup",()=>{
+  if(!fillState) return;
+  const rows=currentRows();
+  for(let i=fillState.start;i<=fillState.end;i++){
+    const candidate = String(fillState.base+(i-fillState.start));
+    const duplicate = rows.some((r,idx)=> idx < fillState.start || idx > fillState.end ? normalizeCode(r.orderNo) === normalizeCode(candidate) : false);
+    if(duplicate){
+      toast(`Autollenado detenido: el pedido ${candidate} ya existe.`);
+      break;
+    }
+    rows[i].orderNo=candidate;
+  }
+  addHistory(`Autollenado de Nro Pedido desde fila ${fillState.start+1} hasta ${fillState.end+1}`,"Administrador");
+  fillState=null;
+  document.body.style.userSelect="";
+  document.getElementById("fillTip").style.display="none";
+  save();
+  renderCurrent();
+  toast("Nro Pedido rellenado consecutivamente.");
+});
+function paintFillRange(){
+  document.querySelectorAll("td.fill-range,td.fill-source").forEach(td=>td.classList.remove("fill-range","fill-source"));
+  for(let i=fillState.start;i<=fillState.end;i++){
+    const td=document.querySelector(`tr[data-row="${i}"] td:nth-child(2)`);
+    if(td) td.classList.add(i===fillState.start?"fill-source":"fill-range");
+  }
+}
+function showTip(x,y){
+  const tip=document.getElementById("fillTip");
+  tip.style.display="block";
+  tip.style.left=(x+16)+"px";
+  tip.style.top=(y+16)+"px";
+}
+
+/* Modals */
+function openUserModal(){
+  modal(`<div class="modal-head"><h2>Nuevo usuario</h2><p>Se actualizará automáticamente en listas y permisos.</p></div>
+  <div class="modal-body"><div class="form-grid">
+    <div class="field"><label>Nombre completo</label><input id="mName" placeholder="Nombre"></div>
+    <div class="field"><label>Usuario</label><input id="mUser" placeholder="usuario.login"></div>
+    <div class="field"><label>Contraseña</label><input id="mPass" placeholder="Temporal"></div>
+    <div class="field"><label>Rol</label><select id="mRole"><option value="admin">Administrador</option><option value="packing">Empacador</option><option value="dispatch">Despacho</option><option value="picker">Picking / Separador</option></select></div>
+    <div class="field" style="grid-column:1/-1"><label>Ver historial</label><select id="mHistory"><option value="no">No</option><option value="yes">Sí</option></select></div>
+  </div></div>
+  <div class="modal-actions"><button class="btn" onclick="closeModal()">Cancelar</button><button class="btn accent" onclick="saveUser()">Guardar</button></div>`);
+}
+function saveUser(){
+  const name=document.getElementById("mName").value.trim();
+  const user=document.getElementById("mUser").value.trim();
+  const password=document.getElementById("mPass").value;
+  const role=document.getElementById("mRole").value;
+  const canViewHistory=document.getElementById("mHistory").value === "yes" || role === "admin";
+  if(!name||!user||!password){ toast("Completa nombre, usuario y contraseña."); return; }
+  if(state.users.some(u => (u.user||"").toLowerCase() === user.toLowerCase())){
+    toast("Ese usuario ya existe. Usa otro nombre de usuario.");
+    return;
+  }
+  state.users.push({id:uid(),name,user,password,role,canViewHistory});
+  addHistory(`Usuario ${name} creado como ${roleLabel(role)}`,"Administrador");
+  save();
+  closeModal();
+  renderCurrent();
+  toast("Usuario creado. Ya puede iniciar sesión con su rol.");
+}
+function deleteUser(id){
+  const u=state.users.find(x=>x.id===id);
+  if(!u) return;
+  if(u.protected || u.user === "superadmin"){
+    toast("El usuario superadmin no se puede eliminar.");
+    return;
+  }
+  state.users=state.users.filter(x=>x.id!==id);
+  addHistory(`Usuario ${u.name} eliminado`,"Administrador");
+  save();
+  renderCurrent();
+}
+function openDriverModal(){
+  modal(`<div class="modal-head"><h2>Registrar conductor</h2><p>La placa quedará vinculada automáticamente al conductor.</p></div>
+  <div class="modal-body"><div class="form-grid">
+    <div class="field"><label>Nombre completo</label><input id="dName" placeholder="Nombre del conductor"></div>
+    <div class="field"><label>Placa</label><input id="dPlate" placeholder="ABC-123"></div>
+    <div class="field" style="grid-column:1/-1"><label>Teléfono</label><input id="dPhone" placeholder="3000000000"></div>
+  </div></div>
+  <div class="modal-actions"><button class="btn" onclick="closeModal()">Cancelar</button><button class="btn accent" onclick="saveDriver()">Guardar conductor</button></div>`);
+}
+function saveDriver(){
+  const name=document.getElementById("dName").value.trim();
+  const plate=document.getElementById("dPlate").value.trim().toUpperCase();
+  const phone=document.getElementById("dPhone").value.trim();
+  if(!name||!plate||!phone){ toast("Completa nombre, placa y teléfono."); return; }
+  state.drivers.push({id:uid(),name,plate,phone});
+  addHistory(`Conductor ${name} registrado con placa ${plate}`,currentRole==="admin"?"Administrador":"Despacho");
+  save();
+  closeModal();
+  renderCurrent();
+  refreshRealtimeUI();
+}
+function deleteDriver(id){
+  const d=state.drivers.find(x=>x.id===id);
+  state.drivers=state.drivers.filter(x=>x.id!==id);
+  if(d) addHistory(`Conductor ${d.name} eliminado`,"Administrador");
+  save();
+  renderCurrent();
+  refreshRealtimeUI();
+}
+function modal(html){ document.getElementById("modalRoot").innerHTML=`<div class="modal-bg"><div class="modal">${html}</div></div>`; }
+function closeModal(){ document.getElementById("modalRoot").innerHTML=""; }
+document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeModal(); });
+
+
+
+/* Definitive live counters: update the KPI cards without refreshing the page */
+function liveCounterCards(type=currentSummaryType()){
+  const s = summary();
+  if(type==="packing"){
+    return [
+      ["□","Facturados",s.invoiced],
+      ["✓","Cumplidos",s.done],
+      ["◷","Por empacar",Math.max(0,s.total-s.invoiced)]
+    ];
+  }
+  if(type==="dispatch"){
+    return [
+      ["□","Facturados",s.invoiced],
+      ["▥","En planillero",s.plan],
+      ["▸","En ruta",s.route],
+      ["✓","Entregados",s.delivered],
+      ["☷","Conductores",state.drivers.length]
+    ];
+  }
+  return [
+    ["▦","Pedidos del día",s.total],
+    ["▣","En elaboración",s.elaboration],
+    ["✓","Cumplidos",s.done],
+    ["×","Anulados",s.cancel],
+    ["□","Facturados",s.invoiced],
+    ["▤","Items",s.items]
+  ];
+}
+function summaryCards(type="admin"){
+  const cards = liveCounterCards(type);
+  return `<div class="summary-grid" id="summaryGrid" data-summary-type="${type}">${cards.map(c=>`<div class="summary-card" data-label="${c[1]}"><div class="summary-row"><div class="summary-icon">${c[0]}</div><div><span>${c[1]}</span><strong data-counter="${c[1]}">${c[2]}</strong></div></div></div>`).join("")}</div>`;
+}
+function refreshSummaryCards(){
+  const grid = document.getElementById("summaryGrid");
+  if(!grid) return;
+  const type = currentSummaryType();
+  const cards = liveCounterCards(type);
+  const existingLabels = Array.from(grid.querySelectorAll(".summary-card")).map(card => card.dataset.label || "");
+  const nextLabels = cards.map(c => c[1]);
+  const layoutChanged = grid.dataset.summaryType !== type || existingLabels.join("|") !== nextLabels.join("|");
+  if(layoutChanged){
+    grid.outerHTML = summaryCards(type);
+    return;
+  }
+  cards.forEach(card=>{
+    const label = card[1];
+    const value = card[2];
+    const safeLabel = (window.CSS && CSS.escape) ? CSS.escape(label) : label.replace(/"/g, "\\\"");
+    const target = grid.querySelector(`[data-counter="${safeLabel}"]`);
+    if(target && String(target.textContent) !== String(value)){
+      target.textContent = value;
+    }
+  });
+}
+function refreshRealtimeUI(options={}){
+  refreshSummaryCards();
+  if(options.renderKpi && currentView === "kpi") renderKpi();
+  lastRealtimeSnapshot = realtimeSnapshot();
+}
+let liveCounterTimer = null;
+function scheduleLiveCounterRefresh(){
+  clearTimeout(liveCounterTimer);
+  liveCounterTimer = setTimeout(()=>refreshSummaryCards(), 0);
+}
+document.addEventListener("input", event=>{
+  if(event.target && event.target.closest && event.target.closest(".table-wrap")){
+    scheduleLiveCounterRefresh();
+    setTimeout(refreshSummaryCards, 60);
+  }
+});
+document.addEventListener("change", event=>{
+  if(event.target && event.target.closest && event.target.closest(".table-wrap")){
+    scheduleLiveCounterRefresh();
+    setTimeout(refreshSummaryCards, 60);
+  }
+});
+setInterval(refreshSummaryCards, 250);
+
+window.addEventListener("storage", (event)=>{
+  if(event.key !== storeKey || !event.newValue) return;
+  syncRealtimeFromStorage(true);
+});
+setInterval(()=>syncRealtimeFromStorage(false), 600);
+
+setTheme("admin");
+document.getElementById("datePicker").value = TODAY;
+</script>
+</body>
+</html>
